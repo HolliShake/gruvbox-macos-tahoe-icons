@@ -5,10 +5,13 @@ fully recolored for the **Gruvbox-Orange-Dark** GTK theme — folders, app
 icons, system icons, everything. One helper script rebuilds and reinstalls
 the whole thing after every upstream update.
 
-Previews:
-- `preview-gruvbox-apps-beforeafter.png` — stock vs gruvbox app icons
-- `preview-gruvbox-apps.png` — the stock app icons for reference
-- `preview-gruvbox.png` — gruvbox folders vs upstream blue
+## Previews
+
+![Stock and Gruvbox app icons comparison](preview-gruvbox-apps-beforeafter.png)
+
+![Stock app icons](preview-gruvbox-apps.png)
+
+![Gruvbox folders compared with upstream blue](preview-gruvbox.png)
 
 ## How the colors match your GTK theme
 
