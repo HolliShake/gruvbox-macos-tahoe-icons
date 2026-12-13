@@ -1,44 +1,121 @@
-<img src="logo.png" alt="Logo" align="right" /> MacTahoe Icon Theme
-===
+# MacTahoe-icon-theme — Gruvbox Edition
 
-MacOS Tahoe like icon theme for linux desktops
+This is the upstream [MacTahoe icon theme](https://github.com/vinceliuice/MacTahoe-icon-theme)
+fully recolored for the **Gruvbox-Orange-Dark** GTK theme — folders, app
+icons, system icons, everything. One helper script rebuilds and reinstalls
+the whole thing after every upstream update.
 
-### Donate
+Previews:
+- `preview-gruvbox-apps-beforeafter.png` — stock vs gruvbox app icons
+- `preview-gruvbox-apps.png` — the stock app icons for reference
+- `preview-gruvbox.png` — gruvbox folders vs upstream blue
 
-If you like my project, you can buy me a coffee:
+## How the colors match your GTK theme
 
-<span class="paypal"><a href="https://www.paypal.me/vinceliuice" title="Donate to this project using Paypal"><img src="https://www.paypalobjects.com/webstatic/mktg/Logo/pp-logo-100px.png" alt="PayPal donate button" /></a></span>
+| Icon color                  | Gruvbox-Orange-Dark token |
+|-----------------------------|---------------------------|
+| Folder body `#fe8019`       | `@ac_orange`              |
+| Inner-folder gradient `#ff9a3d` / `#feb87f` | `@ac_orange_l` + derived light tint |
+| Folder paper / glyphs `#ebdbb2` | `@fg1`                |
+| Shadows & strokes `#282828` | `@bg0`                    |
 
-![1](preview.png)
-![2](screenshot1.jpg)
-![3](screenshot2.jpg)
+## How app icons are gruvboxified
 
-## Install tips
+`gruvboxify.py` remaps every color of every installed icon onto the gruvbox
+palette (≈146,000 color tokens across the theme):
 
-Usage:  `./install.sh`  **[OPTIONS...]**
+- **Saturated colors** snap to the nearest gruvbox accent *hue* — brand
+  blues become gruvbox's muted teal `#83a598`-family, warm colors become
+  gruvbox red/orange/yellow, purples become gruvbox purple. Saturation is
+  clamped around each accent's own (gruvbox is vivid in warm hues, muted
+  in cool ones), lightness is preserved, so glyph contrast survives.
+- **Near-neutral colors** snap to the exact warm gruvbox neutral ladder
+  (`bg0_hard`…`fg0`): pure white → `#fbf1c7` cream plates, black →
+  `#1d2021`, grays → gruvbox's warm grays.
+- The theme's own gruvbox colors pass through **bit-exact** (the palette
+  is a fixed point of the mapping), so folders and already-correct icons
+  are never touched.
+- Only color attributes are rewritten (`fill`, `stroke`, `stop-color`,
+  CSS `color:`); `id=`/`url(#…)` references are untouched, alpha is kept,
+  and the tool is idempotent (verified by a regression battery).
 
-|  OPTIONS:           | |
-|:--------------------|:-------------|
-|-d, --dest           | Specify theme destination directory (Default: $HOME/.local/share/icons)|
-|-n, --name           | Specify theme name (Default: MacTahoe)|
-|-t, --theme          | Specify theme color variant(s) [default/purple/pink/red/orange/yellow/green/grey/all] (Default: blue)|
-|-b, --bold           | Install bold panel icons version|
-|-r,--remove,-u,--uninstall | Uninstall (remove) icon themes|
-|-h, --help           | Show this help|
+Deliberate exclusions: `symbolic/` icons (follow your GTK text color),
+`status/` panel icons (upstream light/dark sed logic; semantic battery/
+network colors), and the cursor theme's rainbow spinner (cursors are a
+separate shared theme, `MacTahoe`/`MacTahoe-dark`, not per-variant).
 
-> **Note for snaps:** To use these icons with snaps, the best way is to make a copy of the application's .desktop located in `/var/lib/snapd/desktop/applications/name-of-the-snap-application.desktop` into `$HOME/.local/share/applications/`. Then use any text editor and change the "Icon=" to "Icon=name-of-the-icon.svg"
+## Quick start
 
-> For more information, run: `./install.sh --help`
+```bash
+./gruvbox.sh install            # install + recolor everything
+./gruvbox.sh install -b         # same, with bold panel icons
+./gruvbox.sh install -d /some/icons -n MyName   # custom destination / name
+GRUVBOX_APPS=0 ./gruvbox.sh install   # folders only, stock app icons
+```
 
-![bold](bold-size.png?raw=true)
+Then select **`MacTahoe-gruvbox`** in your icon-theme settings (installs
+go to `~/.local/share/icons`, or `/usr/share/icons` as root).
 
-> The bold version is recommended for use with a `High resolution display` like a 4k display with a 200% scale factor!
+## Updating when upstream changes
 
-## Recommendations
-This icon theme works well with:
+```bash
+./gruvbox.sh update
+```
 
-### GTK themes
-MacTahoe-gtk-theme: https://github.com/vinceliuice/MacTahoe-gtk-theme
+One command, always conflict-free. It:
 
-### Cursor themes
-MacTahoe-cursor-theme: https://github.com/vinceliuice/MacTahoe-icon-theme/tree/main/cursors
+1. restores the pristine upstream `install.sh` (so `git pull` can never conflict),
+2. `git pull --ff-only`,
+3. regenerates `colors/color-gruvbox` from upstream's `color-blue` template,
+4. re-applies the `install.sh` patch (idempotent), and
+5. reinstalls + re-gruvboxifies everything.
+
+Other subcommands:
+
+```bash
+./gruvbox.sh check      # how many upstream commits am I behind?
+./gruvbox.sh build      # regenerate the folder variant + patch only
+./gruvbox.sh remove     # uninstall the gruvbox themes
+./gruvbox.sh help
+```
+
+## Why it survives upstream updates
+
+- Gruvbox icons are **generated files**, rebuilt from upstream templates on
+  every run — nothing to merge.
+- The `install.sh` patch is **idempotent text insertion** (6 lines), verified
+  and syntax-checked after applying.
+- The folder template's source accent is **auto-detected** (survives upstream
+  changing their blue).
+- App recoloring runs on the **installed** theme, not the repo, so upstream
+  icon updates are picked up automatically on the next `update`.
+
+## Customization
+
+```bash
+GRUVBOX_FG=#fbf1c7 ./gruvbox.sh build      # fg0 paper instead of fg1
+GRUVBOX_DARK=#1d2021 ./gruvbox.sh build    # bg0_hard shadows instead of bg0
+python3 gruvboxify.py --map               # show the color mapping table
+python3 gruvboxify.py --dry-run <dir>      # preview a recolor
+```
+
+## Requirements
+
+bash 4+, git, sed, awk; **python3** for the app-icon recoloring (without
+python3 the theme still installs, just with stock app colors).
+
+## Credits
+
+The original MacTahoe icon theme was created by **Vince Liuice**:
+[MacTahoe-icon-theme](https://github.com/vinceliuice/MacTahoe-icon-theme).
+The original theme credits the [WhiteSur-icon-theme](https://github.com/vinceliuice/WhiteSur-icon-theme)
+as its source. This Gruvbox edition builds on their original work.
+
+## Notes
+
+- `./install.sh -t gruvbox ...` also works standalone (but without the
+  app recoloring step — prefer `./gruvbox.sh install`).
+- `blue-folder*.svg` legacy alias icons get recolored to gruvbox teal like
+  everything else (upstream keeps them blue in its own variants).
+- `./gruvbox.sh update` pulls from whatever `origin` your clone points to.
+- To uninstall everything (upstream + gruvbox): `./install.sh -u`.
