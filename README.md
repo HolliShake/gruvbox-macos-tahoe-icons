@@ -56,6 +56,17 @@ GRUVBOX_APPS=0 ./gruvbox.sh install   # folders only, stock app icons
 Then select **`MacTahoe-gruvbox`** in your icon-theme settings (installs
 go to `~/.local/share/icons`, or `/usr/share/icons` as root).
 
+## Gruvbox variants
+
+The install command creates all three theme variants:
+
+- **`MacTahoe-gruvbox`** — standard variant
+- **`MacTahoe-gruvbox-light`** — light desktop variant
+- **`MacTahoe-gruvbox-dark`** — dark desktop variant
+
+They share the Gruvbox folder colors; the light and dark variants use the
+installer's corresponding icon and status-icon layouts.
+
 ## Updating when upstream changes
 
 ```bash
